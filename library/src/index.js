@@ -16,10 +16,26 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s);
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 
+// Last good copy of the feed, kept in the edge cache for a week. When the feed is down, /library/ and
+// /post/* serve this copy instead of a 502 (Ahrefs flagged "5XX page in sitemap" for /library/).
+const FEED_BACKUP = "https://asonpeikofflibrary.com/__feed-backup.xml";
+async function feedXml() {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  try {
+    const res = await fetch(FEED, { cf: { cacheTtl: 600, cacheEverything: true }, headers: { "user-agent": "ason-peikoff-library/1.0" } });
+    if (!res.ok) throw new Error("feed " + res.status);
+    const xml = await res.text();
+    if (cache && xml.includes("<item>")) await cache.put(FEED_BACKUP, new Response(xml, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=604800" } })).catch(() => {});
+    return xml;
+  } catch (e) {
+    const old = cache ? await cache.match(FEED_BACKUP).catch(() => null) : null;
+    if (old) return old.text();
+    throw e;
+  }
+}
+
 async function loadPosts() {
-  const res = await fetch(FEED, { cf: { cacheTtl: 600, cacheEverything: true }, headers: { "user-agent": "ason-peikoff-library/1.0" } });
-  if (!res.ok) throw new Error("feed " + res.status);
-  const xml = await res.text();
+  const xml = await feedXml();
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
     const it = m[1];
     const link = decode(tag(it, "link"));
