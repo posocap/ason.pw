@@ -71,7 +71,7 @@ ${o.published ? `<meta property="article:published_time" content="${o.published}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
 ${o.preload || ""}${extra}
-</head><body>
+<script src="https://analytics.ahrefs.com/analytics.js" data-key="6VPwgOgd+6ibXK4yl/99Jw" async></script></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav"><a class="brand" href="/"><img src="/favicon-48x48.png" alt="" width="34" height="34">${SITE}</a><nav aria-label="Main"><a class="l" href="/library/"${o.nav === "library" ? ' aria-current="page"' : ""}>The Library</a><a class="l" href="/about/"${o.nav === "about" ? ' aria-current="page"' : ""}>About ${AUTHOR}</a></nav></header>
 ${o.body}
@@ -79,7 +79,7 @@ ${o.body}
 </body></html>`;
 }
 
-const CSP = "default-src 'none'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src https://analytics.ahrefs.com; connect-src https://analytics.ahrefs.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const html = (body, status = 200, cache = "public, max-age=300") =>
   new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8", "content-security-policy": CSP, "cache-control": cache, "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin" } });
 
