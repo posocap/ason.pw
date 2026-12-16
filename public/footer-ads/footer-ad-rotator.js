@@ -16,7 +16,7 @@
     { host: "barbarapeikoff.com", img: "barbarapeikoff-com.jpg", alt: "Barbara Peikoff — books, course, film" },
     { host: "postsocialist.com",  img: "postsocialist-com.jpg",  alt: "Post-Socialist Capitalism — Postsocialist Press" },
     { host: "posocap.com",        img: "posocap-com.jpg",        alt: "Atlas of Objectivism — interactive map", off: true }, // posocap.com retired: delete ", off: true" to re-enable
-    { host: "mycityforum.com",   img: "mycityforum-com.jpg",   alt: "City Forum — chat and encrypted video meetings" },
+    { host: "mycityforum.com",   img: "mycityforum-soon.jpg", alt: "City Forum — coming soon", rare: true },
     { host: "ason.pw",           img: "ason-pw.jpg",            alt: "ason.pw — an isometric room of Ayn Rand posters and Objectivist websites" },
     { host: "ainrand.com",       img: "ainrand-com.jpg",        alt: "AI Ayn Rand — an Objectivist knowledge agent, on the record" },
     { host: "nooiq.co",           img: "nooiq-co.jpg",           alt: "nooiq.co", off: true }, // under maintenance: delete ", off: true" to re-enable
@@ -30,8 +30,10 @@
   // Delete "featured: true" to go back to a plain rotation.
   var others = ADS.filter(function (a) { return !a.off && !a.featured && here !== a.host && !here.endsWith("." + a.host); });
   var feat = ADS.filter(function (a) { return a.featured && !a.off; })[0];
-  var list = others;
-  if (feat) { list = []; others.forEach(function (a) { list.push(feat, a); }); if (!list.length) list = [feat]; }
+  // "rare" banners show less often: one pass in three includes them.
+  var cycle = others.filter(function (a) { return !a.rare; }), pool = cycle.concat(cycle, others);
+  var list = pool;
+  if (feat) { list = []; pool.forEach(function (a) { list.push(feat, a); }); if (!list.length) list = [feat]; }
   if (!list.length) return;
   // random start so every page doesn't open on the same ad
   var i = Math.floor(Math.random() * list.length);
