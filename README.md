@@ -20,10 +20,10 @@ This is the Worker's own repo (moved out of `asonpeikoff.com`'s `ason-pw/` subdi
 npx wrangler deploy
 ```
 
-## Story suite (`/story`)
+## Sweet Story (`/story`)
 
 A private Save the Cat workspace: 15 beat cards with prompts, 10 genre guides (3 required elements each), per-story saves, and Word export (a section per beat with a small reminder header, then your text).
 
-- UI: `public/story/` (static; `data.js` holds the beats and genres). The browser stores the access token in localStorage.
-- API: `src/story.js` → `/api/story/*`, Bearer-token auth (the first token entered is claimed and stored hashed in D1; no secret to set), stories in D1 (`ason-pw-story`, binding `DB`, schema in `migrations/`).
-- To reset the token: `npx wrangler d1 execute ason-pw-story --remote --command "DELETE FROM settings"`, then enter a new one at `/story`.
+- UI: `public/story/` (static; `data.js` holds the beats and genres). No app token: Cloudflare Access in front of `/story` and `/api/story` is the gate.
+- API: `src/story.js` → `/api/story/*`, requires the `cf-access-jwt-assertion` header Cloudflare Access injects; stories in D1 (`ason-pw-story`, binding `DB`, schema in `migrations/`).
+- Access app "Sweet Story" covers `www.ason.pw/story` and `www.ason.pw/api/story` (Ason only).

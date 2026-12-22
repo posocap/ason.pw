@@ -1,28 +1,17 @@
-// Token-protected story API (D1): /api/story/* (D1 CRUD). The UI at /story/ is static; the browser keeps the token.
-const enc = new TextEncoder();
+// Sweet Story API (D1): /api/story/* (D1 CRUD). No app access token:
+// Cloudflare Access in front of /story and /api/story is the gate, and the
+// API additionally requires the Access assertion header Access injects.
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
-// No secret to configure: the first token entered at /story is claimed and stored (hashed) in D1.
-async function sha(v) {
-  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(v)))].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-async function tokenOk(request, env) {
-  const given = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!given) return false;
-  const h = await sha(given);
-  const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'token_hash'").first();
-  if (!row) {
-    await env.DB.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('token_hash', ?)").bind(h).run();
-    return true;
-  }
-  return row.value === h;
+function accessOk(request) {
+  return Boolean(request.headers.get("cf-access-jwt-assertion"));
 }
 
 export async function handleStory(request, env, url) {
   const path = url.pathname;
   if (!path.startsWith("/api/story/")) return env.ASSETS.fetch(request);
-  if (!(await tokenOk(request, env))) return json({ error: "Unauthorized" }, 401);
+  if (!accessOk(request)) return json({ error: "Unauthorized" }, 401);
 
   const m = /^\/api\/story\/stories(?:\/([\w-]+))?$/.exec(path);
   if (!m) return json({ error: "Not found" }, 404);

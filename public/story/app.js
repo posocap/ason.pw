@@ -2,25 +2,18 @@
   const $ = (s, r = document) => r.querySelector(s);
   const { beats, genres } = window.STC;
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  let token = "", stories = [], cur = null, tab = "beats", timer = null;
-  try { token = localStorage.getItem("story_token") || ""; } catch {}
+  let stories = [], cur = null, tab = "beats", timer = null;
+  // No app token: Cloudflare Access in front of /story and /api/story is the gate.
+  try { localStorage.removeItem("story_token"); } catch {}
 
   async function api(path, opts = {}) {
-    const r = await fetch("/api/story/" + path, { ...opts, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" } });
-    if (r.status === 401) { showLogin("Wrong or missing token"); throw new Error("unauthorized"); }
+    const r = await fetch("/api/story/" + path, { ...opts, headers: { "Content-Type": "application/json" } });
     if (!r.ok) throw new Error(r.status);
     return r.json();
   }
-  function showLogin(msg) { $("#app").style.display = "none"; $("#login").style.display = "block"; $("#lerr").textContent = msg || ""; }
-  $("#login").addEventListener("submit", (e) => {
-    e.preventDefault(); token = $("#tok").value.trim();
-    try { localStorage.setItem("story_token", token); } catch {}
-    start();
-  });
   async function start() {
-    if (!token) return showLogin();
-    try { stories = await api("stories"); } catch { return; }
-    $("#login").style.display = "none"; $("#app").style.display = "grid";
+    try { stories = await api("stories"); } catch { $("#status").textContent = "Could not load stories — reload to sign in again."; return; }
+    $("#app").style.display = "grid";
     if (stories.length) await open(stories[0].id); else render();
     renderList();
   }
