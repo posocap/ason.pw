@@ -22,7 +22,8 @@
     { host: "nooiq.co",           img: "nooiq-co.jpg",           alt: "nooiq.co", off: true }, // under maintenance: delete ", off: true" to re-enable
     { host: "the-vault.website",  img: "the-vault-website.jpg",  alt: "The Vault — the-vault.website" },
     { host: "pagepublishing.com", href: "http://www.pagepublishing.com/books/?book=post-socialist-capitalism", img: "book-post-socialist-capitalism.jpg", featured: true, alt: "Post-Socialist Capitalism by Ason Peikoff Rand — new book, out now" },
-    { host: "whoneeds.it",        img: "whoneeds-it-com.jpg",    alt: "Who Needs It? — Objectivism quiz at whoneeds.it" }
+    { host: "whoneeds.it",        img: "whoneeds-it-com.jpg",    alt: "Who Needs It? — Objectivism quiz at whoneeds.it" },
+    { host: "dontletitgo.com", href: "https://dontletitgo.com", img: "dontletitgo-com.jpg", alt: "Amy Peikoff quote — Don't Let It Go…Unheard" }
   ];
 
   var here = location.hostname.replace(/^www\./, "");
